@@ -19,13 +19,8 @@ export function AICoach() {
         setInput('');
         setIsLoading(true);
 
-        // Mocking an ongoing context for the AI
-        const fakeContext = {
-            budget_left: "R$ 1.240",
-            goal: "Viagem Chile (30% concluída)"
-        };
-
-        const aiRes = await askFinancialCoach(userText, fakeContext);
+        // O contexto financeiro é montado no servidor, não enviado pelo navegador.
+        const aiRes = await askFinancialCoach(userText);
 
         setMessages(prev => [...prev, { role: 'ai', text: aiRes }]);
         setIsLoading(false);
