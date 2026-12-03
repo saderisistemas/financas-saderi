@@ -1,3 +1,4 @@
+import os
 import asyncio
 from playwright import async_api
 from playwright.async_api import expect
@@ -36,16 +37,16 @@ async def run_test():
         # -> Navigate to /auth (http://localhost:5173/auth) using the navigate action.
         await page.goto("http://localhost:5173/auth", wait_until="commit", timeout=10000)
         
-        # -> Type 'saderivigilancia@gmail.com' into the email field (index 69).
+        # -> Type os.environ["TESTSPRITE_LOGIN_EMAIL"] into the email field (index 69).
         frame = context.pages[-1]
         # Input text
         elem = frame.locator('xpath=/html/body/div/div/div/div[3]/form/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('saderivigilancia@gmail.com')
+        await page.wait_for_timeout(3000); await elem.fill(os.environ["TESTSPRITE_LOGIN_EMAIL"])
         
         frame = context.pages[-1]
         # Input text
         elem = frame.locator('xpath=/html/body/div/div/div/div[3]/form/div[2]/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('caspita11')
+        await page.wait_for_timeout(3000); await elem.fill(os.environ["TESTSPRITE_LOGIN_PASSWORD"])
         
         frame = context.pages[-1]
         # Click element

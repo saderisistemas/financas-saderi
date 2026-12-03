@@ -1,3 +1,4 @@
+import os
 import asyncio
 from playwright import async_api
 from playwright.async_api import expect
@@ -39,23 +40,23 @@ async def run_test():
         frame = context.pages[-1]
         # Input text
         elem = frame.locator('xpath=/html/body/div/div/div/div[3]/form/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('saderivigilancia@gmail.com')
+        await page.wait_for_timeout(3000); await elem.fill(os.environ["TESTSPRITE_LOGIN_EMAIL"])
         
         frame = context.pages[-1]
         # Input text
         elem = frame.locator('xpath=/html/body/div/div/div/div[3]/form/div[2]/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('caspita11')
+        await page.wait_for_timeout(3000); await elem.fill(os.environ["TESTSPRITE_LOGIN_PASSWORD"])
         
         # -> Type the username into the email field (index 67), then fill the password (index 68) and click the sign-in button (index 72).
         frame = context.pages[-1]
         # Input text
         elem = frame.locator('xpath=/html/body/div/div/div/div[3]/form/div/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('saderivigilancia@gmail.com')
+        await page.wait_for_timeout(3000); await elem.fill(os.environ["TESTSPRITE_LOGIN_EMAIL"])
         
         frame = context.pages[-1]
         # Input text
         elem = frame.locator('xpath=/html/body/div/div/div/div[3]/form/div[2]/input').nth(0)
-        await page.wait_for_timeout(3000); await elem.fill('caspita11')
+        await page.wait_for_timeout(3000); await elem.fill(os.environ["TESTSPRITE_LOGIN_PASSWORD"])
         
         frame = context.pages[-1]
         # Click element

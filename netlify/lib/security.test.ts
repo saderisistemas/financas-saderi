@@ -45,6 +45,41 @@ describe('seguranca do bundle do front-end', () => {
     expect(ignore).toMatch(/^!\.env\.example$/m);
   });
 
+  it('o estado local do TestSprite esta ignorado pelo Git', () => {
+    const ignore = readFileSync(join(ROOT, '.gitignore'), 'utf8');
+    expect(ignore).toMatch(/^testsprite_tests\/tmp\/$/m);
+  });
+
+  it('scripts e testes de ponta a ponta nao trazem credenciais fixas', () => {
+    // Regressao: create_admins.mjs, setup_users.mjs e os testes do TestSprite tinham e-mail e senha no codigo.
+    const CREDENTIALS = [
+      /password\s*:\s*['"`][^'"`\s]+['"`]/i,
+      /email\s*:\s*['"`][^'"`\s]+@[^'"`\s]+['"`]/i,
+      /\.fill\(\s*['"][^'"\s]+@[^'"\s]+\.[a-z]{2,}['"]\s*\)/i,
+    ];
+    const files = (dir: string, rx: RegExp, recursive: boolean): string[] => {
+      let names: string[];
+      try {
+        names = readdirSync(dir);
+      } catch {
+        return [];
+      }
+      return names.flatMap((name) => {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) return recursive ? files(full, rx, true) : [];
+        return rx.test(name) ? [full] : [];
+      });
+    };
+    const offenders = [
+      ...files(ROOT, /\.(mjs|cjs|js)$/, false),
+      ...files(join(ROOT, 'scripts'), /\.(mjs|cjs|js|ts)$/, true),
+      ...files(join(ROOT, 'testsprite_tests'), /\.py$/, false),
+    ]
+      .filter((f) => CREDENTIALS.some((rx) => rx.test(readFileSync(f, 'utf8'))))
+      .map((f) => f.slice(ROOT.length + 1));
+    expect(offenders).toEqual([]);
+  });
+
   it('nenhuma variavel de servidor usa prefixo VITE_ no .env.example', () => {
     const example = readFileSync(join(ROOT, '.env.example'), 'utf8');
     const serverVars = example

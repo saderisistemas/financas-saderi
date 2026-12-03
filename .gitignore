@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Estado local do TestSprite: guarda login, chave de API e proxy (nunca versionar)
+testsprite_tests/tmp/

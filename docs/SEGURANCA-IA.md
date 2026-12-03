@@ -94,11 +94,28 @@ Teste de mutação executado: a reinserção de `VITE_GEMINI_API_KEY` em `src/` 
 | Chave antiga ainda ativa até a revogação; exposta desde março de 2026 | alta | aguarda autorização; uso indevido não verificado (sem acesso ao console) |
 | RLS de `transactions`, `goals`, `profiles`, `avatars` não auditada | alta | conector do Supabase indisponível; consultas prontas na auditoria |
 | `.env` continua no histórico Git público | alta | limpeza exige autorização e force push |
+| Senhas das duas contas, chave de API e proxy do TestSprite no histórico público | alta | trocar as senhas e revogar a chave do TestSprite; ver "Credenciais de usuários e TestSprite" |
 | Autorização por allowlist é provisória | média | regra real de assinatura/perfil precisa ser implementada no banco |
 | Limites de taxa em memória por instância | média | o limite global é aproximado em serverless; durável exige Netlify Blobs ou tabela no Supabase |
 | Dados financeiros reais enviados ao Gemini | média (quando houver contexto real) | verificar o plano pago da API e a política de retenção antes de enviar dados reais |
 | Sem CI: a guarda só roda localmente | média | recomendado adicionar `npm test` em CI na branch principal |
 | Chave anon do Supabase pública | baixa | esperado por desenho; depende da RLS |
+
+## Credenciais de usuários e TestSprite (2026-12-02)
+
+Problema: `create_admins.mjs` e `setup_users.mjs` tinham e-mail, senha e nome das duas contas da família. Os 15 testes de `testsprite_tests/` repetiam o login e a senha de uma delas. `testsprite_tests/tmp/` estava versionado com o login, a chave de API do TestSprite e a credencial do proxy dele.
+
+Correção:
+- Os dois scripts foram trocados por `scripts/criar-usuario.mjs`, que lê `SETUP_USER_EMAIL`, `SETUP_USER_NAME` e `SETUP_USER_PASSWORD` do ambiente e exige senha com pelo menos 12 caracteres. O modo de uso está no cabeçalho do script.
+- Os testes do TestSprite leem `TESTSPRITE_LOGIN_EMAIL` e `TESTSPRITE_LOGIN_PASSWORD` do ambiente. Use uma conta de teste, nunca uma conta real.
+- `testsprite_tests/tmp/` saiu do Git e entrou no `.gitignore`. A cópia local continua na máquina.
+- `security.test.ts` falha se `testsprite_tests/tmp/` deixar de ser ignorado ou se scripts da raiz, `scripts/` ou os testes do TestSprite voltarem a ter `password: '...'`, `email: '...@...'` ou `.fill('...@...')`. Teste de mutação: restaurar o `create_admins.mjs` antigo faz a guarda falhar.
+
+Pendências manuais, que o código não resolve porque os valores continuam no histórico público:
+1. Trocar a senha das duas contas no Supabase (Authentication → Users) e não reutilizar as senhas antigas em nenhum outro serviço.
+2. Revogar a chave de API do TestSprite no painel dele e gerar outra, que fica só no `tmp/config.json` local.
+3. Tornar o repositório privado no GitHub (Settings → General → Danger Zone → Change visibility).
+4. Opcional, com autorização separada: limpar o histórico com `git filter-repo` e force push, junto com a limpeza do `.env`.
 
 ## O que não foi feito nesta fase
 
